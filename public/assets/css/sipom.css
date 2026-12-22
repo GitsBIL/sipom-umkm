@@ -1,0 +1,1223 @@
+/* ==========================================================================
+   SIPOM-UMKM Design System — 100% Offline (Local Bootstrap 5 + System Fonts)
+   ========================================================================== */
+
+:root {
+    --sipom-primary: #005123;
+    --sipom-primary-hover: #1B6B36;
+    --sipom-leaf-soft: #E6F4EA;
+    --sipom-accent: #FC6018;
+    --sipom-secondary: #A83900;
+    --sipom-orange-soft: #FFF1EB;
+    --sipom-surface: #F8F9FA;
+    --sipom-card: #FFFFFF;
+    --sipom-surface-low: #F3F4F6;
+    --sipom-border: #D1D5DB;
+    --sipom-text: #111827;
+    --sipom-muted: #4B5563;
+    --sipom-sidebar-width: 260px;
+
+    /* Status Pesanan & Pembayaran */
+    --st-menunggu-bg: #FFDCC3;
+    --st-menunggu-fg: #2F1500;
+    --st-dikonfirmasi-bg: #CDE5FF;
+    --st-dikonfirmasi-fg: #001D32;
+    --st-diproses-bg: #FFF1EB;
+    --st-diproses-fg: #A83900;
+    --st-selesai-bg: #95F8A7;
+    --st-selesai-fg: #00210A;
+    --st-dibatalkan-bg: #FFDAD5;
+    --st-dibatalkan-fg: #930009;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--sipom-surface);
+    color: var(--sipom-text);
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+.font-mono,
+.sipom-mono {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+.tabular-nums,
+.kpi-value,
+.price-tag {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Buttons & Cards
+   ========================================================================== */
+
+.btn-sipom {
+    background-color: var(--sipom-primary);
+    border-color: var(--sipom-primary);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.btn-sipom:hover,
+.btn-sipom:focus,
+.btn-sipom:active {
+    background-color: var(--sipom-primary-hover) !important;
+    border-color: var(--sipom-primary-hover) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-sipom-accent {
+    background-color: var(--sipom-accent);
+    border-color: var(--sipom-accent);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.btn-sipom-accent:hover,
+.btn-sipom-accent:focus,
+.btn-sipom-accent:active {
+    background-color: var(--sipom-secondary) !important;
+    border-color: var(--sipom-secondary) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-sipom-outline {
+    background-color: #FFFFFF;
+    border: 1px solid var(--sipom-primary);
+    color: var(--sipom-primary);
+    font-weight: 600;
+}
+
+.btn-sipom-outline:hover,
+.btn-sipom-outline:focus {
+    background-color: var(--sipom-leaf-soft);
+    border-color: var(--sipom-primary);
+    color: var(--sipom-primary);
+}
+
+.card-sipom {
+    background-color: var(--sipom-card);
+    border: 1px solid var(--sipom-border);
+    border-radius: 0.85rem;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+}
+
+.card-sipom .card-header {
+    background-color: var(--sipom-card);
+    border-bottom: 1px solid #E5E7EB;
+    border-top-left-radius: 0.85rem;
+    border-top-right-radius: 0.85rem;
+}
+
+.kpi-card {
+    border-left: 4px solid var(--sipom-primary);
+}
+
+.kpi-card.kpi-accent {
+    border-left-color: var(--sipom-accent);
+}
+
+.kpi-card.kpi-success {
+    border-left-color: var(--sipom-primary-hover);
+}
+
+.kpi-card.kpi-warning {
+    border-left-color: var(--sipom-secondary);
+}
+
+.kpi-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sipom-muted);
+    font-weight: 700;
+}
+
+.kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--sipom-text);
+    line-height: 1.25;
+}
+
+/* ==========================================================================
+   Status Pill Badges (5 Status Pesanan & 3 Status Pembayaran)
+   ========================================================================== */
+
+.sipom-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 9999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.badge-status-menunggu,
+.badge-bayar-verifikasi {
+    background-color: var(--st-menunggu-bg);
+    color: var(--st-menunggu-fg);
+}
+
+.badge-status-dikonfirmasi {
+    background-color: var(--st-dikonfirmasi-bg);
+    color: var(--st-dikonfirmasi-fg);
+}
+
+.badge-status-diproses {
+    background-color: var(--st-diproses-bg);
+    color: var(--st-diproses-fg);
+    border: 1px solid #FDBA9A;
+}
+
+.badge-status-selesai,
+.badge-bayar-lunas {
+    background-color: var(--st-selesai-bg);
+    color: var(--st-selesai-fg);
+}
+
+.badge-status-dibatalkan,
+.badge-bayar-belum {
+    background-color: var(--st-dibatalkan-bg);
+    color: var(--st-dibatalkan-fg);
+}
+
+.badge-gratis-ongkir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background-color: var(--sipom-leaf-soft);
+    color: var(--sipom-primary);
+    border: 1px solid #A7D7B7;
+}
+
+.badge-kuota-aman {
+    background-color: var(--sipom-leaf-soft);
+    color: var(--sipom-primary);
+}
+
+.badge-kuota-menipis {
+    background-color: var(--st-menunggu-bg);
+    color: var(--st-menunggu-fg);
+}
+
+.badge-kuota-habis {
+    background-color: var(--st-dibatalkan-bg);
+    color: var(--st-dibatalkan-fg);
+}
+
+.badge-wajib-upload {
+    background-color: var(--sipom-orange-soft);
+    color: var(--sipom-secondary);
+    border: 1px solid #FDBA9A;
+}
+
+.badge-opsional-cod {
+    background-color: var(--sipom-leaf-soft);
+    color: var(--sipom-primary);
+    border: 1px solid #A7D7B7;
+}
+
+/* Role Pills */
+.sipom-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.sipom-role-pill-admin,
+.badge-role-admin {
+    background-color: var(--sipom-leaf-soft);
+    color: var(--sipom-primary);
+    border: 1px solid #A7D7B7;
+}
+
+.sipom-role-pill-owner,
+.badge-role-owner {
+    background-color: var(--sipom-orange-soft);
+    color: var(--sipom-secondary);
+    border: 1px solid var(--sipom-accent);
+}
+
+/* ==========================================================================
+   Staff Shell (Admin & Owner — Fixed 260px Sidebar + Mobile Drawer)
+   ========================================================================== */
+
+.sipom-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sipom-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sipom-sidebar-width);
+    background-color: var(--sipom-card);
+    border-right: 1px solid var(--sipom-border);
+    display: flex;
+    flex-direction: column;
+    z-index: 1045;
+    transition: transform 0.22s ease;
+}
+
+.sipom-sidebar-header {
+    padding: 1.15rem 1.25rem;
+    border-bottom: 1px solid #E5E7EB;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.sipom-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--sipom-text);
+}
+
+.sipom-brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 0.65rem;
+    background-color: var(--sipom-primary);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sipom-brand-mark.owner-mark {
+    background-color: var(--sipom-secondary);
+}
+
+.sipom-brand-title {
+    font-weight: 800;
+    font-size: 1.02rem;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    color: var(--sipom-primary);
+}
+
+.sipom-brand-sub {
+    font-size: 0.72rem;
+    color: var(--sipom-muted);
+    font-weight: 600;
+}
+
+.sipom-sidebar-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 1rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.sipom-nav-section-label {
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6B7280;
+    padding: 0 0.65rem;
+    margin-bottom: 0.45rem;
+}
+
+.sipom-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.sipom-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.62rem 0.75rem;
+    border-radius: 0.6rem;
+    color: var(--sipom-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sipom-nav-link-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.sipom-nav-link:hover {
+    background-color: var(--sipom-surface-low);
+    color: var(--sipom-text);
+}
+
+.sipom-nav-link.active {
+    background-color: var(--sipom-leaf-soft);
+    color: var(--sipom-primary);
+}
+
+.sipom-nav-link.active-owner {
+    background-color: var(--sipom-orange-soft);
+    color: var(--sipom-secondary);
+}
+
+.sipom-nav-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
+    height: 1.4rem;
+    padding: 0 0.4rem;
+    border-radius: 9999px;
+    background-color: var(--sipom-accent);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.sipom-nav-divider {
+    border-top: 1px solid #E5E7EB;
+    margin: 0.9rem 0.25rem;
+}
+
+.sipom-sidebar-footer {
+    margin-top: auto;
+    padding: 0.9rem 1rem;
+    border-top: 1px solid #E5E7EB;
+    background-color: var(--sipom-surface);
+}
+
+.sipom-main {
+    flex: 1 1 auto;
+    margin-left: var(--sipom-sidebar-width);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.sipom-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background-color: var(--sipom-card);
+    border-bottom: 1px solid var(--sipom-border);
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.sipom-topbar-owner {
+    border-top: 3px solid var(--sipom-accent);
+}
+
+.sipom-content {
+    flex: 1 1 auto;
+    padding: 1.5rem;
+}
+
+.sipom-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(17, 24, 39, 0.48);
+    z-index: 1040;
+}
+
+.sipom-sidebar-backdrop.show {
+    display: block;
+}
+
+@media (max-width: 991.98px) {
+    .sipom-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sipom-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sipom-main {
+        margin-left: 0;
+    }
+
+    .sipom-topbar {
+        padding: 0.75rem 1rem;
+    }
+
+    .sipom-content {
+        padding: 1rem;
+    }
+}
+
+/* ==========================================================================
+   Public Customer Header & ShopeeFood-Style UX
+   ========================================================================== */
+
+.public-header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background-color: var(--sipom-primary);
+    color: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(0, 81, 35, 0.16);
+}
+
+.public-header-inner {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.public-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: #FFFFFF;
+}
+
+.public-brand:hover {
+    color: #FFFFFF;
+}
+
+.public-brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 0.65rem;
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+}
+
+.public-brand-name {
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+}
+
+.public-brand-tag {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.84);
+}
+
+.btn-public-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: #FFFFFF;
+    color: var(--sipom-primary);
+    border: 1px solid #FFFFFF;
+    border-radius: 9999px;
+    padding: 0.42rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.btn-public-nav:hover,
+.btn-public-nav:focus {
+    background-color: var(--sipom-leaf-soft);
+    color: var(--sipom-primary);
+}
+
+.public-hero-banner {
+    background: linear-gradient(135deg, #005123 0%, #1B6B36 100%);
+    color: #FFFFFF;
+    border-radius: 1rem;
+    padding: 1.15rem 1.35rem;
+    box-shadow: 0 6px 18px rgba(0, 81, 35, 0.13);
+}
+
+/* 3-Step Compact Progress */
+.stepper-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+}
+
+.stepper-3-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.48rem 0.7rem;
+    border-radius: 0.65rem;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.stepper-3-item.is-active {
+    background-color: #FFFFFF;
+    border-color: #FFFFFF;
+    color: var(--sipom-primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.stepper-3-item.is-done {
+    background-color: rgba(149, 248, 167, 0.22);
+    border-color: rgba(149, 248, 167, 0.48);
+    color: #FFFFFF;
+}
+
+.stepper-3-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+}
+
+.stepper-3-item.is-active .stepper-3-num {
+    background-color: var(--sipom-accent);
+    color: #FFFFFF;
+}
+
+.stepper-3-item.is-done .stepper-3-num {
+    background-color: #95F8A7;
+    color: #00210A;
+}
+
+@media (max-width: 767.98px) {
+    .stepper-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Menu Card (+ Tambah -> Stepper - qty +) */
+.menu-card {
+    background-color: var(--sipom-card);
+    border: 1.5px solid #E5E7EB;
+    border-radius: 0.9rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.menu-card:hover {
+    border-color: #9CA3AF;
+    box-shadow: 0 6px 18px rgba(17, 24, 39, 0.06);
+}
+
+.menu-card.is-selected {
+    border-color: var(--sipom-primary);
+    box-shadow: 0 0 0 3px rgba(0, 81, 35, 0.13);
+}
+
+.menu-card.is-soldout {
+    background-color: var(--sipom-surface-low);
+    opacity: 0.76;
+}
+
+.menu-card-thumb {
+    width: 100%;
+    height: 152px;
+    object-fit: cover;
+    display: block;
+    background-color: var(--sipom-leaf-soft);
+}
+
+.menu-card-placeholder {
+    width: 100%;
+    height: 152px;
+    background: linear-gradient(135deg, #E6F4EA 0%, #D2EBD9 100%);
+    color: var(--sipom-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.price-tag {
+    font-size: 1.06rem;
+    font-weight: 800;
+    color: var(--sipom-primary);
+}
+
+.btn-add-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.36rem 0.9rem;
+    border-radius: 9999px;
+    border: 1.5px solid var(--sipom-primary);
+    background-color: var(--sipom-leaf-soft);
+    color: var(--sipom-primary);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-add-menu:hover:not(:disabled) {
+    background-color: var(--sipom-primary);
+    color: #FFFFFF;
+}
+
+.btn-add-menu:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    border-color: var(--sipom-border);
+    background-color: var(--sipom-surface-low);
+    color: var(--sipom-muted);
+}
+
+.qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--sipom-primary);
+    border-radius: 9999px;
+    background-color: #FFFFFF;
+    overflow: hidden;
+}
+
+.qty-stepper-btn {
+    width: 32px;
+    height: 30px;
+    border: 0;
+    background-color: var(--sipom-leaf-soft);
+    color: var(--sipom-primary);
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.qty-stepper-btn:hover:not(:disabled) {
+    background-color: var(--sipom-primary);
+    color: #FFFFFF;
+}
+
+.qty-stepper-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.qty-stepper-input {
+    width: 42px;
+    height: 30px;
+    border: 0;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--sipom-text);
+    background-color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+}
+
+.qty-stepper-input::-webkit-outer-spin-button,
+.qty-stepper-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.qty-stepper-input:focus {
+    outline: none;
+}
+
+.btn-note-toggle {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--sipom-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+}
+
+.btn-note-toggle:hover {
+    color: var(--sipom-primary);
+}
+
+/* Daftar Item Terpilih pada Panel Ringkasan */
+.selected-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px dashed #E5E7EB;
+}
+
+.selected-item-row:last-child {
+    border-bottom: 0;
+}
+
+.mini-qty-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    border: 1px solid var(--sipom-border);
+    background-color: #FFFFFF;
+    color: var(--sipom-primary);
+    font-weight: 800;
+    font-size: 0.82rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.mini-qty-btn:hover {
+    background-color: var(--sipom-leaf-soft);
+    border-color: var(--sipom-primary);
+}
+
+.mini-remove-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    border: 0;
+    background-color: #FEE2E2;
+    color: #991B1B;
+    font-weight: 700;
+    font-size: 0.78rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.mini-remove-btn:hover {
+    background-color: #FCA5A5;
+}
+
+/* Progress Bar Gratis Ongkir */
+.free-shipping-box {
+    background-color: var(--sipom-orange-soft);
+    border: 1px solid #FDBA9A;
+    border-radius: 0.7rem;
+    padding: 0.6rem 0.75rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.free-shipping-box.is-free {
+    background-color: var(--sipom-leaf-soft);
+    border-color: #A7D7B7;
+}
+
+.free-shipping-track {
+    height: 6px;
+    border-radius: 9999px;
+    background-color: rgba(17, 24, 39, 0.1);
+    overflow: hidden;
+    margin-top: 0.4rem;
+}
+
+.free-shipping-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background-color: var(--sipom-accent);
+    transition: width 0.25s ease, background-color 0.2s ease;
+}
+
+.free-shipping-box.is-free .free-shipping-fill {
+    background-color: var(--sipom-primary);
+}
+
+/* Segmented Pill 2 Pilihan: Ambil di Tempat vs Kirim ke Alamat */
+.delivery-segmented {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 0.3rem;
+    border-radius: 0.8rem;
+    background-color: var(--sipom-surface-low);
+    border: 1px solid #E5E7EB;
+}
+
+.delivery-seg-btn {
+    border: 1.5px solid transparent;
+    border-radius: 0.6rem;
+    padding: 0.55rem 0.65rem;
+    background-color: transparent;
+    color: var(--sipom-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.delivery-seg-btn:hover {
+    color: var(--sipom-text);
+}
+
+.delivery-seg-btn.is-active {
+    background-color: var(--sipom-primary);
+    color: #FFFFFF;
+    border-color: var(--sipom-primary);
+    box-shadow: 0 2px 6px rgba(0, 81, 35, 0.2);
+}
+
+.sticky-summary-card {
+    position: sticky;
+    top: 84px;
+}
+
+/* Floating Bottom Bar Hijau Khusus Mobile */
+.floating-mobile-bar {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 1035;
+    background-color: var(--sipom-primary);
+    color: #FFFFFF;
+    border-radius: 0.95rem;
+    padding: 0.75rem 1rem;
+    box-shadow: 0 10px 26px rgba(0, 81, 35, 0.34);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.floating-mobile-bar.is-hidden {
+    display: none !important;
+}
+
+body.has-floating-bar {
+    padding-bottom: 96px;
+}
+
+@media (min-width: 992px) {
+    body.has-floating-bar {
+        padding-bottom: 0;
+    }
+}
+
+/* Kode PO Box, QRIS Demo, COD Box */
+.kode-po-box {
+    background-color: var(--sipom-leaf-soft);
+    border: 1.5px dashed var(--sipom-primary);
+    border-radius: 0.85rem;
+    padding: 0.95rem 1.1rem;
+}
+
+.kode-po-value {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--sipom-primary);
+}
+
+.payment-channel-card {
+    background-color: var(--sipom-surface-low);
+    border: 1px solid #E5E7EB;
+    border-radius: 0.75rem;
+    padding: 0.9rem 1rem;
+}
+
+.qris-demo-frame {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 0.85rem;
+    padding: 0.85rem;
+    text-align: center;
+}
+
+.cod-info-box {
+    background-color: var(--sipom-leaf-soft);
+    border: 1px solid #A7D7B7;
+    color: var(--sipom-primary);
+    border-radius: 0.75rem;
+    padding: 0.9rem 1rem;
+}
+
+/* Progress Bar 4 Titik Ramping (/lacak) */
+.tracking-rail-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: relative;
+    margin: 0.5rem 0 0.25rem;
+}
+
+.tracking-rail-4::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: 12.5%;
+    right: 12.5%;
+    height: 3px;
+    background-color: #E5E7EB;
+    z-index: 0;
+}
+
+.tracking-rail-step {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 0.25rem;
+}
+
+.tracking-rail-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    background-color: #E5E7EB;
+    color: #6B7280;
+    border: 3px solid #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    margin-bottom: 0.4rem;
+}
+
+.tracking-rail-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--sipom-muted);
+    line-height: 1.2;
+}
+
+.tracking-rail-step.is-done .tracking-rail-dot {
+    background-color: var(--sipom-primary);
+    color: #FFFFFF;
+}
+
+.tracking-rail-step.is-done .tracking-rail-label {
+    color: var(--sipom-primary);
+    font-weight: 700;
+}
+
+.tracking-rail-step.is-current .tracking-rail-dot {
+    background-color: var(--sipom-accent);
+    color: #FFFFFF;
+    box-shadow: 0 0 0 4px rgba(252, 96, 24, 0.2);
+}
+
+.tracking-rail-step.is-current .tracking-rail-label {
+    color: var(--sipom-secondary);
+    font-weight: 800;
+}
+
+.cancelled-banner {
+    background-color: var(--st-dibatalkan-bg);
+    color: var(--st-dibatalkan-fg);
+    border: 1px solid #F5ABA2;
+    border-radius: 0.85rem;
+    padding: 1rem 1.15rem;
+}
+
+/* Native <details> Accordion Bersih */
+.sipom-details {
+    background-color: var(--sipom-card);
+    border: 1px solid var(--sipom-border);
+    border-radius: 0.85rem;
+    overflow: hidden;
+}
+
+.sipom-details > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.85rem 1.1rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--sipom-primary);
+    background-color: var(--sipom-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+}
+
+.sipom-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.sipom-details > summary:hover {
+    background-color: var(--sipom-surface-low);
+}
+
+.sipom-details[open] > summary {
+    border-bottom: 1px solid #E5E7EB;
+    background-color: var(--sipom-surface);
+}
+
+.sipom-details-body {
+    padding: 1rem 1.1rem;
+}
+
+.tracking-timeline {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.4rem;
+}
+
+.tracking-timeline::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background-color: #D1D5DB;
+}
+
+.tracking-timeline-item {
+    position: relative;
+    padding-bottom: 0.95rem;
+}
+
+.tracking-timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.tracking-timeline-dot {
+    position: absolute;
+    left: -1.4rem;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background-color: var(--sipom-primary);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 2px var(--sipom-leaf-soft);
+}
+
+/* ==========================================================================
+   Quick Action Cards (Admin) & Tables
+   ========================================================================== */
+
+.quick-action-card {
+    background-color: var(--sipom-card);
+    border: 1px solid var(--sipom-border);
+    border-radius: 0.85rem;
+    padding: 1rem 1.1rem;
+    text-decoration: none;
+    color: var(--sipom-text);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.quick-action-card:hover {
+    border-color: var(--sipom-primary);
+    color: var(--sipom-text);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 81, 35, 0.08);
+}
+
+.table {
+    color: var(--sipom-text);
+}
+
+.table th {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sipom-muted);
+    background-color: var(--sipom-surface-low);
+    border-bottom: 1px solid var(--sipom-border);
+    font-weight: 700;
+}
+
+.table td {
+    border-color: #E5E7EB;
+}
+
+.login-wrapper {
+    max-width: 430px;
+    margin: 2.5rem auto;
+}
+
+.login-header-band {
+    background: linear-gradient(135deg, #005123 0%, #1B6B36 100%);
+    color: #FFFFFF;
+    padding: 1.5rem 1.5rem 1.25rem;
+    border-top-left-radius: 0.82rem;
+    border-top-right-radius: 0.82rem;
+}
+
+.footer-sipom {
+    border-top: 1px solid #E5E7EB;
+    background-color: var(--sipom-card);
+    color: var(--sipom-muted);
+    font-size: 0.84rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--sipom-primary);
+    box-shadow: 0 0 0 0.2rem rgba(0, 81, 35, 0.15);
+}
