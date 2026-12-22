@@ -1,5 +1,11 @@
 <div class="sipom-sidebar-body">
-    <div class="sipom-nav-section-label">Menu Keuangan &amp; Master</div>
+    <div class="px-2 mb-3">
+        <span class="sipom-role-pill sipom-role-pill-owner w-100 justify-content-center">
+            OWNER &middot; KEUANGAN
+        </span>
+    </div>
+
+    <div class="sipom-nav-section-label">Keuangan &amp; Master Data</div>
     <ul class="sipom-nav-list">
         <li>
             <a href="{{ route('owner.dashboard') }}"
@@ -95,8 +101,8 @@
 
 <div class="sipom-sidebar-footer">
     <div class="mb-2">
-        <div class="fw-bold small text-truncate">{{ auth()->user()->nama }}</div>
-        <span class="sipom-role-pill sipom-role-pill-owner mt-1">OWNER &middot; KEUANGAN</span>
+        <div class="fw-bold small text-truncate text-dark">{{ auth()->user()->nama }}</div>
+        <div class="small text-muted text-truncate">{{ '@' . auth()->user()->username }} &middot; Owner</div>
     </div>
     <form method="POST" action="{{ route('logout') }}" class="m-0">
         @csrf

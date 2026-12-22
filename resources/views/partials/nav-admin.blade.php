@@ -4,7 +4,13 @@
 @endphp
 
 <div class="sipom-sidebar-body">
-    <div class="sipom-nav-section-label">Menu Operasional</div>
+    <div class="px-2 mb-3">
+        <span class="sipom-role-pill sipom-role-pill-admin w-100 justify-content-center">
+            ADMIN &middot; OPERASIONAL
+        </span>
+    </div>
+
+    <div class="sipom-nav-section-label">Operasional Harian</div>
     <ul class="sipom-nav-list">
         <li>
             <a href="{{ route('admin.dashboard') }}"
@@ -126,8 +132,8 @@
 
 <div class="sipom-sidebar-footer">
     <div class="mb-2">
-        <div class="fw-bold small text-truncate">{{ auth()->user()->nama }}</div>
-        <span class="sipom-role-pill sipom-role-pill-admin mt-1">ADMIN &middot; OPERASIONAL</span>
+        <div class="fw-bold small text-truncate text-dark">{{ auth()->user()->nama }}</div>
+        <div class="small text-muted text-truncate">{{ '@' . auth()->user()->username }} &middot; Admin</div>
     </div>
     <form method="POST" action="{{ route('logout') }}" class="m-0">
         @csrf
