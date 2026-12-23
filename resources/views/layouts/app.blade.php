@@ -285,13 +285,15 @@
                         {{ $sapaan }}, {{ $user->nama }}
                     </div>
                     <div class="small text-truncate" style="color: rgba(255, 255, 255, 0.84);">
-                        {{ $nowWib->translatedFormat('l, d F Y') }} &middot; WIB
+                        <span id="sipom-realtime-clock" class="tabular-nums">
+                            {{ $nowWib->translatedFormat('l, d F Y') }} · {{ $nowWib->format('H:i:s') }} WIB
+                        </span>
                     </div>
                     <div class="mt-1 d-sm-none">
                         @if ($isOwner)
-                            <span class="staff-role-badge-owner">OWNER &middot; KEUANGAN</span>
+                            <span class="staff-role-badge-owner">OWNER · KEUANGAN</span>
                         @else
-                            <span class="staff-role-badge-admin">ADMIN &middot; OPERASIONAL</span>
+                            <span class="staff-role-badge-admin">ADMIN · OPERASIONAL</span>
                         @endif
                     </div>
                 </div>
@@ -303,7 +305,7 @@
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/>
                         </svg>
-                        OWNER &middot; KEUANGAN
+                        OWNER · KEUANGAN
                     </span>
                 @else
                     <span class="staff-role-badge-admin">
@@ -311,7 +313,7 @@
                             <rect x="3" y="4" width="18" height="16" rx="2"/>
                             <path d="M7 9h10M7 13h6"/>
                         </svg>
-                        ADMIN &middot; OPERASIONAL
+                        ADMIN · OPERASIONAL
                     </span>
                 @endif
             </div>
@@ -364,7 +366,7 @@
 
     <footer class="footer-sipom px-3 px-lg-4 py-3 mt-auto">
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 text-center text-sm-start">
-            <span><strong>SIPOM-UMKM</strong> &mdash; Sistem Pengelolaan Pre-Order / PO Kuliner UMKM</span>
+            <span><strong>SIPOM-UMKM</strong> — Sistem Pengelolaan Pre-Order / PO Kuliner UMKM</span>
             <span class="small">Zona Waktu: WIB (Asia/Jakarta)</span>
         </div>
     </footer>
@@ -423,6 +425,36 @@
 @endif
 
 <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
+<script>
+(function () {
+    const el = document.getElementById('sipom-realtime-clock');
+    if (!el) return;
+
+    function updateClock() {
+        const now = new Date();
+        const tanggal = new Intl.DateTimeFormat('id-ID', {
+            timeZone: 'Asia/Jakarta',
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        }).format(now);
+
+        const jam = new Intl.DateTimeFormat('id-ID', {
+            timeZone: 'Asia/Jakarta',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        }).format(now).replace(/\./g, ':');
+
+        el.textContent = `${tanggal} · ${jam} WIB`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+})();
+</script>
 @stack('scripts')
 </body>
 </html>

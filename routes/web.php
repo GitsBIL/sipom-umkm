@@ -9,6 +9,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\Owner\LaporanController as OwnerLaporanController;
 use App\Http\Controllers\Owner\MenuController as OwnerMenuController;
+use App\Http\Controllers\Owner\OwnerStafController;
 use App\Http\Controllers\Owner\ZonaPengirimanController as OwnerZonaController;
 use App\Http\Controllers\PublicOrderController;
 use Illuminate\Support\Facades\Route;
@@ -50,7 +51,7 @@ Route::prefix('admin')
     ->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-        // Pesanan PO, Status Volatil, Klasterisasi Rute & Ekspor (tanpa DELETE)
+        // Pesanan PO, Status, Pengiriman & Ekspor (tanpa DELETE)
         Route::get('/pesanan', [AdminPesananController::class, 'index'])->name('pesanan.index');
         Route::get('/pesanan/create', [AdminPesananController::class, 'create'])->name('pesanan.create');
         Route::post('/pesanan', [AdminPesananController::class, 'store'])->name('pesanan.store');
@@ -65,7 +66,7 @@ Route::prefix('admin')
         Route::post('/pembayaran/catat', [AdminPembayaranController::class, 'storeManual'])->name('pembayaran.store-manual');
         Route::patch('/pembayaran/{pembayaran}/verifikasi', [AdminPembayaranController::class, 'verify'])->name('pembayaran.verify');
 
-        // Rekapitulasi Pesanan & Dapur + Ekspor CSV/Print
+        // Rekapitulasi Pesanan & Dapur + Ekspor
         Route::get('/rekap-dapur', [AdminRekapDapurController::class, 'index'])->name('rekap-dapur.index');
         Route::get('/rekap-dapur/cetak', [AdminRekapDapurController::class, 'print'])->name('rekap-dapur.print');
         Route::get('/rekap-dapur/csv', [AdminRekapDapurController::class, 'exportCsv'])->name('rekap-dapur.csv');
@@ -85,7 +86,7 @@ Route::prefix('owner')
     ->group(function () {
         Route::get('/dashboard', [OwnerDashboardController::class, 'index'])->name('dashboard');
 
-        // Manajemen Master Menu, Modal / HPP & Kuota Harian (non-destruktif, tanpa DELETE)
+        // Daftar Menu & Modal Bahan (non-destruktif, tanpa DELETE)
         Route::get('/menu', [OwnerMenuController::class, 'index'])->name('menu.index');
         Route::get('/menu/create', [OwnerMenuController::class, 'create'])->name('menu.create');
         Route::post('/menu', [OwnerMenuController::class, 'store'])->name('menu.store');
@@ -93,13 +94,19 @@ Route::prefix('owner')
         Route::put('/menu/{menu}', [OwnerMenuController::class, 'update'])->name('menu.update');
         Route::patch('/menu/{menu}/toggle-status', [OwnerMenuController::class, 'toggleStatus'])->name('menu.toggle-status');
 
-        // Master Area & Tarif Ongkir Pengiriman (khusus Owner, non-destruktif, tanpa DELETE)
+        // Area & Tarif Ongkir (non-destruktif, tanpa DELETE)
         Route::get('/zona', [OwnerZonaController::class, 'index'])->name('zona.index');
         Route::post('/zona', [OwnerZonaController::class, 'store'])->name('zona.store');
         Route::put('/zona/{zona}', [OwnerZonaController::class, 'update'])->name('zona.update');
         Route::patch('/zona/{zona}/status', [OwnerZonaController::class, 'toggleStatus'])->name('zona.toggle-status');
 
-        // Rekap Dapur Read-Only & Laporan Laba Rugi Bersih + Ekspor CSV/Print
+        // Kelola Staf Admin (non-destruktif, tanpa DELETE)
+        Route::get('/staf', [OwnerStafController::class, 'index'])->name('staf.index');
+        Route::post('/staf', [OwnerStafController::class, 'store'])->name('staf.store');
+        Route::put('/staf/{user}', [OwnerStafController::class, 'update'])->name('staf.update');
+        Route::patch('/staf/{user}/toggle', [OwnerStafController::class, 'toggle'])->name('staf.toggle');
+
+        // Rekap Dapur (Hanya Lihat) & Laporan Laba Bersih
         Route::get('/laporan/rekap-dapur', [OwnerLaporanController::class, 'rekapDapur'])->name('laporan.rekap-dapur');
         Route::get('/laporan/rekap-dapur/cetak', [OwnerLaporanController::class, 'rekapDapurPrint'])->name('laporan.rekap-dapur.print');
         Route::get('/laporan/laba-rugi', [OwnerLaporanController::class, 'labaRugi'])->name('laporan.laba-rugi');

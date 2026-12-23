@@ -22,6 +22,7 @@ class User extends Authenticatable
         'username',
         'password',
         'role',
+        'status_aktif',
         'failed_attempts',
         'locked_until',
     ];
@@ -33,6 +34,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'status_aktif' => 'boolean',
             'failed_attempts' => 'integer',
             'locked_until' => 'datetime',
         ];
@@ -51,6 +53,11 @@ class User extends Authenticatable
     public function isOwner(): bool
     {
         return $this->role === self::ROLE_OWNER;
+    }
+
+    public function isAktif(): bool
+    {
+        return (bool) ($this->status_aktif ?? true);
     }
 
     public function isLocked(): bool

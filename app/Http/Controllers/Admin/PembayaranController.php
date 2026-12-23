@@ -26,12 +26,13 @@ class PembayaranController extends Controller
 
     public function index(Request $request): View
     {
-        $status = (string) $request->query('status', 'all');
+        // Default saat dibuka langsung menampilkan yang Menunggu Verifikasi saja
+        $status = (string) $request->query('status', Pembayaran::STATUS_MENUNGGU_VERIFIKASI);
         $search = trim((string) $request->query('q', ''));
 
         $allowedStatus = array_merge(['all'], Pembayaran::STATUS_VERIFIKASI_OPTIONS);
         if (! in_array($status, $allowedStatus, true)) {
-            $status = 'all';
+            $status = Pembayaran::STATUS_MENUNGGU_VERIFIKASI;
         }
 
         $query = Pembayaran::query()
@@ -60,7 +61,6 @@ class PembayaranController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        // Daftar pesanan Belum Bayar (non-Dibatalkan) untuk pencatatan pembayaran langsung WA / Tunai
         $pesananBelumBayar = Pesanan::tanpaHpp()
             ->where('status_bayar', Pesanan::BAYAR_BELUM)
             ->where('status_pesanan', '!=', Pesanan::STATUS_DIBATALKAN)
@@ -89,6 +89,7 @@ class PembayaranController extends Controller
     {
         $validated = $request->validate([
             'aksi' => ['required', 'in:lunas,tolak'],
+            'alasan_tolak' => ['nullable', 'string', 'max:255'],
         ], [
             'aksi.required' => 'Tindakan verifikasi wajib dipilih.',
             'aksi.in' => 'Tindakan verifikasi tidak valid.',
@@ -96,13 +97,14 @@ class PembayaranController extends Controller
 
         if ($pembayaran->status_verifikasi !== Pembayaran::STATUS_MENUNGGU_VERIFIKASI) {
             return redirect()->route('admin.pembayaran.index')
-                ->with('warning', 'Pembayaran ini sudah diverifikasi sebelumnya.');
+                ->with('warning', 'Pembayaran ini sudah diperiksa sebelumnya.');
         }
 
         $adminId = (int) $request->user()->id_user;
         $aksi = $validated['aksi'];
+        $alasanTolak = isset($validated['alasan_tolak']) ? trim((string) $validated['alasan_tolak']) : '';
 
-        $resultMessage = DB::transaction(function () use ($pembayaran, $adminId, $aksi): array {
+        $resultMessage = DB::transaction(function () use ($pembayaran, $adminId, $aksi, $alasanTolak): array {
             $lockedPembayaran = Pembayaran::where('id_pembayaran', $pembayaran->id_pembayaran)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -114,7 +116,7 @@ class PembayaranController extends Controller
             if ($lockedPesanan->isDibatalkan()) {
                 return [
                     'type' => 'error',
-                    'text' => 'Pesanan ' . $lockedPesanan->kode_pesanan . ' berstatus Dibatalkan dan tidak dapat divalidasi lunas.',
+                    'text' => 'Pesanan ' . $lockedPesanan->kode_pesanan . ' berstatus Dibatalkan sehingga tidak dapat ditandai Lunas.',
                 ];
             }
 
@@ -128,11 +130,10 @@ class PembayaranController extends Controller
 
                 return [
                     'type' => 'success',
-                    'text' => 'Pembayaran untuk pesanan ' . $lockedPesanan->kode_pesanan . ' berhasil divalidasi menjadi Lunas.',
+                    'text' => 'Pembayaran untuk pesanan ' . $lockedPesanan->kode_pesanan . ' berhasil diterima (Lunas).',
                 ];
             }
 
-            // UD-02: Saat bukti ditolak, status_bayar pesanan kembali ke 'Belum Bayar'
             $lockedPembayaran->status_verifikasi = Pembayaran::STATUS_DITOLAK;
             $lockedPembayaran->verified_by = $adminId;
             $lockedPembayaran->save();
@@ -146,9 +147,12 @@ class PembayaranController extends Controller
                 $lockedPesanan->save();
             }
 
+            $catatanAlasan = $alasanTolak !== '' ? ' Alasan: ' . $alasanTolak . '.' : '';
+
             return [
                 'type' => 'warning',
-                'text' => 'Bukti pembayaran untuk pesanan ' . $lockedPesanan->kode_pesanan . ' ditolak. Status bayar kembali ke Belum Bayar agar pelanggan dapat mengunggah ulang.',
+                'text' => 'Bukti pembayaran untuk pesanan ' . $lockedPesanan->kode_pesanan . ' ditolak.' . $catatanAlasan
+                    . ' Status bayar kembali ke Belum Bayar agar pelanggan bisa mengirim ulang.',
             ];
         });
 
@@ -179,7 +183,7 @@ class PembayaranController extends Controller
             'nominal_bayar.required' => 'Nominal pembayaran wajib diisi.',
             'nominal_bayar.numeric' => 'Nominal pembayaran harus berupa angka.',
             'nominal_bayar.gt' => 'Nominal pembayaran harus lebih besar dari Rp 0.',
-            'bukti_transfer.required' => 'Bukti transfer wajib diunggah untuk metode non-Tunai.',
+            'bukti_transfer.required' => 'Foto bukti transfer wajib diunggah untuk metode non-Tunai.',
             'bukti_transfer.mimes' => 'Format bukti transfer harus JPG, JPEG, PNG, atau PDF.',
             'bukti_transfer.mimetypes' => 'Tipe konten file bukti transfer tidak diizinkan.',
             'bukti_transfer.max' => 'Ukuran file bukti transfer maksimal 2 MB.',
@@ -198,7 +202,7 @@ class PembayaranController extends Controller
                 ->firstOrFail();
 
             if ($pesanan->isDibatalkan()) {
-                return ['type' => 'error', 'text' => 'Pesanan berstatus Dibatalkan tidak dapat dibayar.'];
+                return ['type' => 'error', 'text' => 'Pesanan yang sudah Dibatalkan tidak dapat dicatat pembayarannya.'];
             }
 
             if ($pesanan->status_bayar === Pesanan::BAYAR_LUNAS) {
@@ -220,18 +224,14 @@ class PembayaranController extends Controller
 
             return [
                 'type' => 'success',
-                'text' => 'Pembayaran langsung untuk pesanan ' . $pesanan->kode_pesanan . ' berhasil dicatat dan divalidasi Lunas.',
+                'text' => 'Pembayaran langsung untuk pesanan ' . $pesanan->kode_pesanan . ' berhasil dicatat dan ditandai Lunas.',
             ];
         });
 
-        return redirect()->route('admin.pembayaran.index')
+        return redirect()->route('admin.pembayaran.index', ['status' => Pembayaran::STATUS_LUNAS])
             ->with($result['type'], $result['text']);
     }
 
-    /**
-     * Streaming file bukti transfer privat (middleware auth + role:admin,owner).
-     * Sanitasi basename() mencegah path traversal.
-     */
     public function showBukti(Pembayaran $pembayaran): BinaryFileResponse
     {
         if ($pembayaran->bukti_transfer === null || trim($pembayaran->bukti_transfer) === '') {

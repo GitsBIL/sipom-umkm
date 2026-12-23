@@ -42,6 +42,13 @@ class AuthController extends Controller
                 ->with('error', 'Username atau kata sandi tidak sesuai.');
         }
 
+        // Tolak login bila akun sedang dinonaktifkan oleh Owner
+        if (! $user->isAktif()) {
+            return back()
+                ->withInput($request->only('username'))
+                ->with('error', 'Akun Anda sedang dinonaktifkan. Hubungi Owner.');
+        }
+
         // Jika masa penguncian 15 menit sudah berakhir, reset counter sebelum verifikasi ulang
         if ($user->locked_until !== null && ! $user->locked_until->isFuture()) {
             $user->failed_attempts = 0;
@@ -90,7 +97,6 @@ class AuthController extends Controller
                 );
         }
 
-        // Login sukses: reset counter lockout, login tanpa remember token, regenerasi session
         $user->failed_attempts = 0;
         $user->locked_until = null;
         $user->save();

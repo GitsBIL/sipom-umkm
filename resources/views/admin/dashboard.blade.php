@@ -11,6 +11,7 @@
     $statSelesai = (int) ($counts['Selesai'] ?? 0);
     $statDibatalkan = (int) ($counts['Dibatalkan'] ?? 0);
     $verifBayar = (int) ($countMenungguVerifikasi ?? ($menungguVerifikasiBayar ?? 0));
+    $belumDiurusLain = (int) ($pesananBelumDiurusTanggalLain ?? 0);
     $biayaHariIni = (float) ($biayaOperasionalHariIni ?? 0);
 @endphp
 
@@ -33,10 +34,10 @@
     </a>
 </div>
 
-{{-- 3 Kartu Pintasan Cepat (Tanpa Dobel Catat Order WA) --}}
+{{-- 3 Kartu Pintasan Cepat --}}
 <div class="row g-3 mb-4">
     <div class="col-md-4">
-        <a href="{{ route('admin.pembayaran.index', ['status' => 'Menunggu Verifikasi']) }}" class="quick-action-card">
+        <a href="{{ route('admin.pembayaran.index') }}" class="quick-action-card">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <span class="d-inline-flex align-items-center justify-content-center rounded-3"
                       style="width: 40px; height: 40px; background-color: var(--sipom-orange-soft); color: var(--sipom-secondary);">
@@ -99,76 +100,95 @@
     </div>
 </div>
 
-{{-- 5 Kartu Statistik Status Pesanan Baku --}}
-<div class="mb-2 d-flex justify-content-between align-items-center">
+{{-- 5 Kartu Statistik Status Pesanan HARI INI (Periode Seragam) --}}
+<div class="mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
     <h2 class="h6 fw-bold mb-0 text-muted text-uppercase" style="letter-spacing: 0.04em; font-size: 0.78rem;">
-        Status Pesanan Pre-Order / PO
+        Status Pesanan Hari Ini ({{ \Illuminate\Support\Carbon::parse($today)->format('d/m/Y') }})
     </h2>
-    <span class="small text-muted">Aktif hari ini: <strong class="tabular-nums text-dark">{{ $pesananHariIni ?? 0 }}</strong></span>
+    <span class="small text-muted">
+        Total aktif hari ini: <strong class="tabular-nums text-dark">{{ $pesananHariIni ?? 0 }}</strong>
+    </span>
 </div>
-<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-3">
     <div class="col">
-        <a href="{{ route('admin.pesanan.index', ['status_pesanan' => 'Menunggu Konfirmasi']) }}" class="text-decoration-none">
+        <a href="{{ route('admin.pesanan.index', ['tanggal_po' => $today, 'status_pesanan' => 'Menunggu Konfirmasi']) }}" class="text-decoration-none">
             <div class="card card-sipom h-100" style="border-top: 3px solid #FC6018;">
                 <div class="card-body py-3">
                     <span class="sipom-pill badge-status-menunggu mb-2">Menunggu Konfirmasi</span>
                     <div class="kpi-value tabular-nums">{{ $statMenunggu }}</div>
-                    <div class="small text-muted">Perlu dicek Admin</div>
+                    <div class="small text-muted">Hari ini</div>
                 </div>
             </div>
         </a>
     </div>
 
     <div class="col">
-        <a href="{{ route('admin.pesanan.index', ['status_pesanan' => 'Dikonfirmasi']) }}" class="text-decoration-none">
+        <a href="{{ route('admin.pesanan.index', ['tanggal_po' => $today, 'status_pesanan' => 'Dikonfirmasi']) }}" class="text-decoration-none">
             <div class="card card-sipom h-100" style="border-top: 3px solid #2563EB;">
                 <div class="card-body py-3">
                     <span class="sipom-pill badge-status-dikonfirmasi mb-2">Dikonfirmasi</span>
                     <div class="kpi-value tabular-nums">{{ $statDikonfirmasi }}</div>
-                    <div class="small text-muted">Siap masuk dapur</div>
+                    <div class="small text-muted">Hari ini</div>
                 </div>
             </div>
         </a>
     </div>
 
     <div class="col">
-        <a href="{{ route('admin.pesanan.index', ['status_pesanan' => 'Diproses']) }}" class="text-decoration-none">
+        <a href="{{ route('admin.pesanan.index', ['tanggal_po' => $today, 'status_pesanan' => 'Diproses']) }}" class="text-decoration-none">
             <div class="card card-sipom h-100" style="border-top: 3px solid #A83900;">
                 <div class="card-body py-3">
                     <span class="sipom-pill badge-status-diproses mb-2">Diproses</span>
                     <div class="kpi-value tabular-nums">{{ $statDiproses }}</div>
-                    <div class="small text-muted">Sedang dimasak</div>
+                    <div class="small text-muted">Hari ini</div>
                 </div>
             </div>
         </a>
     </div>
 
     <div class="col">
-        <a href="{{ route('admin.pesanan.index', ['status_pesanan' => 'Selesai']) }}" class="text-decoration-none">
+        <a href="{{ route('admin.pesanan.index', ['tanggal_po' => $today, 'status_pesanan' => 'Selesai']) }}" class="text-decoration-none">
             <div class="card card-sipom h-100" style="border-top: 3px solid #005123;">
                 <div class="card-body py-3">
                     <span class="sipom-pill badge-status-selesai mb-2">Selesai</span>
                     <div class="kpi-value tabular-nums">{{ $statSelesai }}</div>
-                    <div class="small text-muted">Sudah diterima</div>
+                    <div class="small text-muted">Hari ini</div>
                 </div>
             </div>
         </a>
     </div>
 
     <div class="col col-12 col-md-4 col-xl">
-        <a href="{{ route('admin.pesanan.index', ['status_pesanan' => 'Dibatalkan']) }}" class="text-decoration-none">
+        <a href="{{ route('admin.pesanan.index', ['tanggal_po' => $today, 'status_pesanan' => 'Dibatalkan']) }}" class="text-decoration-none">
             <div class="card card-sipom h-100" style="border-top: 3px solid #930009;">
                 <div class="card-body py-3">
                     <span class="sipom-pill badge-status-dibatalkan mb-2">Dibatalkan</span>
                     <div class="kpi-value tabular-nums">{{ $statDibatalkan }}</div>
-                    <div class="small text-muted">Final &amp; kuota kembali</div>
+                    <div class="small text-muted">Hari ini</div>
                 </div>
             </div>
         </a>
     </div>
 </div>
 
-{{-- Antrean Pesanan Terbaru (Kartu HP + Tabel Desktop) --}}
+@if ($belumDiurusLain > 0)
+    <div class="p-2 px-3 rounded small mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2"
+         style="background-color: #FFFBEB; border: 1px solid #F59E0B; color: #78350F;">
+        <span>
+            <strong class="tabular-nums">{{ $belumDiurusLain }} pesanan</strong> belum diurus dari tanggal lain.
+        </span>
+        <a href="{{ route('admin.pesanan.index', ['status_pesanan' => 'Menunggu Konfirmasi']) }}"
+           class="fw-bold text-decoration-none"
+           style="color: #78350F;">
+            Lihat Antrean &rarr;
+        </a>
+    </div>
+@else
+    <div class="mb-4"></div>
+@endif
+
+{{-- Antrean Pesanan Terbaru --}}
 <div class="d-flex justify-content-between align-items-center mb-2">
     <h2 class="h6 fw-bold mb-0">Antrean Pesanan Terbaru</h2>
     <a href="{{ route('admin.pesanan.index') }}" class="btn btn-sm btn-sipom-outline">
@@ -214,7 +234,7 @@
         </div>
     @empty
         <div class="card card-sipom">
-            <div class="card-body text-center text-muted py-4">Belum ada pesanan masuk hari ini.</div>
+            <div class="card-body text-center text-muted py-4">Belum ada pesanan masuk.</div>
         </div>
     @endforelse
 </div>
@@ -275,7 +295,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4">Belum ada pesanan masuk hari ini.</td>
+                        <td colspan="8" class="text-center text-muted py-4">Belum ada pesanan masuk.</td>
                     </tr>
                 @endforelse
             </tbody>

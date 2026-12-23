@@ -91,6 +91,7 @@ class MenuController extends Controller
             'gambar' => $gambarFilename,
         ]);
 
+        // Redirect bersih ke daftar Semua agar menu baru langsung terlihat
         return redirect()->route('owner.menu.index')
             ->with('success', 'Menu "' . $menu->nama_menu . '" berhasil ditambahkan.');
     }
@@ -136,7 +137,7 @@ class MenuController extends Controller
         return redirect()->route('owner.menu.index')
             ->with(
                 'success',
-                'Menu "' . $menu->nama_menu . '" berhasil diperbarui. Perubahan harga jual dan Modal / HPP hanya berlaku untuk pesanan Pre-Order / PO baru.'
+                'Menu "' . $menu->nama_menu . '" berhasil diperbarui. Harga pesanan lama tetap aman.'
             );
     }
 
@@ -145,12 +146,12 @@ class MenuController extends Controller
         $menu->status_aktif = ! $menu->status_aktif;
         $menu->save();
 
-        $statusLabel = $menu->status_aktif
-            ? 'diaktifkan kembali dan tampil pada formulir Pre-Order / PO'
-            : 'dinonaktifkan (data historis pesanan tetap aman)';
+        $pesan = $menu->status_aktif
+            ? 'Menu "' . $menu->nama_menu . '" berhasil diaktifkan kembali dan tampil untuk pembeli.'
+            : 'Menu "' . $menu->nama_menu . '" disembunyikan dari pembeli. Pesanan lama tetap aman.';
 
         return redirect()->route('owner.menu.index')
-            ->with('success', 'Menu "' . $menu->nama_menu . '" berhasil ' . $statusLabel . '.');
+            ->with('success', $pesan);
     }
 
     private function saveMenuImage(UploadedFile $file): string

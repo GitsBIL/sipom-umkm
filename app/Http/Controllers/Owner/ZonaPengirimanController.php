@@ -54,6 +54,8 @@ class ZonaPengirimanController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->cleanTarifInput($request);
+
         $validated = $request->validate([
             'nama_zona' => ['required', 'string', 'max:120'],
             'kategori_jarak' => ['required', Rule::in(ZonaPengiriman::KATEGORI_LIST)],
@@ -89,12 +91,15 @@ class ZonaPengirimanController extends Controller
             'status_aktif' => (bool) ((int) $validated['status_aktif']),
         ]);
 
+        // Redirect bersih ke Semua agar area baru langsung tampil
         return redirect()->route('owner.zona.index')
             ->with('success', 'Area pengiriman "' . $zona->nama_zona . '" berhasil ditambahkan.');
     }
 
     public function update(Request $request, ZonaPengiriman $zona): RedirectResponse
     {
+        $this->cleanTarifInput($request);
+
         $validated = $request->validate([
             'nama_zona' => ['required', 'string', 'max:120'],
             'kategori_jarak' => ['required', Rule::in(ZonaPengiriman::KATEGORI_LIST)],
@@ -133,7 +138,7 @@ class ZonaPengirimanController extends Controller
         return redirect()->route('owner.zona.index')
             ->with(
                 'success',
-                'Area pengiriman "' . $zona->nama_zona . '" berhasil diperbarui. Perubahan tarif hanya berlaku untuk pesanan baru.'
+                'Area pengiriman "' . $zona->nama_zona . '" berhasil diperbarui. Ongkir pesanan lama tetap aman.'
             );
     }
 
@@ -142,11 +147,20 @@ class ZonaPengirimanController extends Controller
         $zona->status_aktif = ! $zona->status_aktif;
         $zona->save();
 
-        $keterangan = $zona->status_aktif
-            ? 'diaktifkan kembali dan tampil pada formulir pemesanan'
-            : 'dinonaktifkan (riwayat pesanan lama tetap tersimpan aman)';
+        $pesan = $zona->status_aktif
+            ? 'Area "' . $zona->nama_zona . '" berhasil diaktifkan kembali dan tampil untuk pembeli.'
+            : 'Area "' . $zona->nama_zona . '" disembunyikan dari pembeli. Pesanan lama tetap aman.';
 
         return redirect()->route('owner.zona.index')
-            ->with('success', 'Area pengiriman "' . $zona->nama_zona . '" berhasil ' . $keterangan . '.');
+            ->with('success', $pesan);
+    }
+
+    private function cleanTarifInput(Request $request): void
+    {
+        $raw = trim((string) $request->input('tarif_ongkir', ''));
+        if ($raw !== '') {
+            $cleaned = str_replace(['.', ' '], '', $raw);
+            $request->merge(['tarif_ongkir' => $cleaned]);
+        }
     }
 }

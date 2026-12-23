@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
@@ -15,6 +16,16 @@ class RoleMiddleware
         if (! $user) {
             return redirect()->route('login')
                 ->with('error', 'Silakan masuk terlebih dahulu untuk mengakses halaman ini.');
+        }
+
+        // Jika akun dinonaktifkan Owner saat sesi masih berjalan, keluarkan otomatis
+        if (! $user->isAktif()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')
+                ->with('error', 'Akun Anda sedang dinonaktifkan. Hubungi Owner.');
         }
 
         if (! in_array($user->role, $roles, true)) {
