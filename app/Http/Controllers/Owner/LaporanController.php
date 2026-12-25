@@ -39,7 +39,6 @@ class LaporanController extends Controller
                 return;
             }
 
-            // UTF-8 BOM agar Excel langsung menampilkan karakter & format rapi
             fwrite($handle, "\xEF\xBB\xBF");
 
             $putRow = function (array $row) use ($handle): void {
@@ -47,21 +46,22 @@ class LaporanController extends Controller
             };
 
             $putRow(['LAPORAN LABA RUGI BERSIH — SIPOM-UMKM']);
-            $putRow(['Periode Tanggal PO / Biaya', $data['tanggalMulai'] . ' s.d. ' . $data['tanggalSelesai']]);
-            $putRow(['Kriteria Transaksi', 'Status Bayar = Lunas DAN Status Pesanan != Dibatalkan (Snapshot Transaksi)']);
+            $putRow(['Periode', $data['tanggalMulai'] . ' s.d. ' . $data['tanggalSelesai']]);
+            $putRow(['Cakupan Data', 'Transaksi Lunas (tidak termasuk pesanan batal)']);
             $putRow(['Dicetak Pada (WIB)', Carbon::now('Asia/Jakarta')->format('d/m/Y H:i')]);
             $putRow([]);
 
-            $putRow(['RINGKASAN LABA BERSIH', 'NOMINAL (RP)']);
-            $putRow(['Total Omzet', $data['totalOmzet']]);
-            $putRow(['Total Modal / HPP Produk Terjual (Snapshot)', $data['totalHpp']]);
-            $putRow(['Laba Kotor (Omzet - Modal / HPP)', $data['labaKotor']]);
-            $putRow(['Total Biaya Operasional', $data['totalBiaya']]);
-            $putRow(['Laba Bersih (Omzet - HPP - Biaya Operasional)', $data['labaBersih']]);
+            $putRow(['RINGKASAN KEUANGAN', 'NOMINAL (RP)']);
+            $putRow(['Penjualan Makanan (Tanpa Ongkir)', $data['totalOmzet']]);
+            $putRow(['Modal Bahan Produk Terjual', $data['totalHpp']]);
+            $putRow(['Untung Kotor (Penjualan Makanan - Modal Bahan)', $data['labaKotor']]);
+            $putRow(['Biaya Harian (Operasional)', $data['totalBiaya']]);
+            $putRow(['Untung Bersih (Penjualan Makanan - Modal Bahan - Biaya Harian)', $data['labaBersih']]);
+            $putRow(['Total Uang Masuk (Termasuk Ongkir Rp ' . number_format((float) $data['totalOngkir'], 0, ',', '.') . ')', $data['totalTagihanMasuk']]);
             $putRow([]);
 
-            $putRow(['RINGKASAN MARGIN PER MENU TERJUAL (SNAPSHOT)']);
-            $putRow(['Nama Menu', 'Total Porsi', 'Total Omzet (Rp)', 'Total Modal / HPP (Rp)', 'Margin Kotor (Rp)']);
+            $putRow(['RINCIAN PENJUALAN & MODAL BAHAN PER MENU']);
+            $putRow(['Nama Menu', 'Total Porsi', 'Penjualan Makanan (Rp)', 'Modal Bahan (Rp)', 'Untung Kotor (Rp)']);
             foreach ($data['marginPerMenu'] as $row) {
                 $putRow([
                     $row->nama_menu,
@@ -74,14 +74,16 @@ class LaporanController extends Controller
             $putRow([]);
 
             $putRow(['RINCIAN TRANSAKSI LUNAS PERIODE']);
-            $putRow(['Kode PO', 'Tanggal PO', 'Pelanggan', 'Rute', 'Status Pesanan', 'Omzet (Rp)', 'Modal / HPP (Rp)', 'Margin Kotor (Rp)']);
+            $putRow(['Kode PO', 'Tanggal PO', 'Pelanggan', 'Pengiriman', 'Status Pesanan', 'Penjualan Makanan (Rp)', 'Ongkir (Rp)', 'Total Tagihan (Rp)', 'Modal Bahan (Rp)', 'Untung Kotor (Rp)']);
             foreach ($data['transaksiLunas'] as $trx) {
                 $putRow([
                     $trx->kode_pesanan,
                     $trx->tanggal_po?->format('Y-m-d') ?? '-',
                     $trx->pelanggan?->nama_pelanggan ?? '-',
-                    $trx->rute_pengiriman,
+                    $trx->cara_terima_label,
                     $trx->status_pesanan,
+                    $trx->penjualan_makanan,
+                    (string) $trx->biaya_pengiriman,
                     (string) $trx->total_harga,
                     (string) $trx->total_hpp,
                     $trx->margin_kotor,
@@ -89,7 +91,7 @@ class LaporanController extends Controller
             }
             $putRow([]);
 
-            $putRow(['RINCIAN BIAYA OPERASIONAL PERIODE']);
+            $putRow(['RINCIAN BIAYA HARIAN PERIODE']);
             $putRow(['Tanggal Biaya', 'Kategori Biaya', 'Deskripsi Biaya', 'Dicatat Oleh', 'Nominal Biaya (Rp)']);
             foreach ($data['daftarBiaya'] as $biaya) {
                 $putRow([
@@ -119,9 +121,11 @@ class LaporanController extends Controller
     }
 
     /**
-     * FEAT-10 & BR-04:
-     * Menghitung Laporan Laba Bersih murni dari snapshot detail_pesanan/pesanan
-     * (Lunas & non-Dibatalkan) pada tanggal_po terpilih dikurangi biaya_operasional pada tanggal_biaya sama.
+     * Rumus Akurat (Bebas Hitung Ongkir Ganda):
+     * - Penjualan Makanan = SUM(total_harga - biaya_pengiriman) dari pesanan Lunas & bukan Dibatalkan
+     * - Total Ongkir      = SUM(biaya_pengiriman)
+     * - Total Uang Masuk  = Penjualan Makanan + Total Ongkir (= SUM(total_harga))
+     * - Untung Bersih     = Penjualan Makanan - Total Modal Bahan - Total Biaya Harian
      *
      * @return array<string, mixed>
      */
@@ -144,7 +148,6 @@ class LaporanController extends Controller
             [$tanggalMulai, $tanggalSelesai] = [$tanggalSelesai, $tanggalMulai];
         }
 
-        // 1. Transaksi Lunas & non-Dibatalkan berdasarkan tanggal_po (snapshot)
         $transaksiLunas = Pesanan::query()
             ->with([
                 'pelanggan:id_pelanggan,nama_pelanggan,no_wa',
@@ -159,20 +162,27 @@ class LaporanController extends Controller
             ->get();
 
         $totalOmzet = '0.00';
+        $totalOngkir = '0.00';
+        $totalTagihanMasuk = '0.00';
         $totalHpp = '0.00';
 
         foreach ($transaksiLunas as $trx) {
-            $harga = bcadd((string) $trx->total_harga, '0', 2);
+            $tagihan = bcadd((string) $trx->total_harga, '0', 2);
+            $ongkir = bcadd((string) ($trx->biaya_pengiriman ?? '0'), '0', 2);
+            $penjualanMakanan = bcsub($tagihan, $ongkir, 2);
             $hpp = bcadd((string) $trx->total_hpp, '0', 2);
-            $trx->setAttribute('margin_kotor', bcsub($harga, $hpp, 2));
 
-            $totalOmzet = bcadd($totalOmzet, $harga, 2);
+            $trx->setAttribute('penjualan_makanan', $penjualanMakanan);
+            $trx->setAttribute('margin_kotor', bcsub($penjualanMakanan, $hpp, 2));
+
+            $totalTagihanMasuk = bcadd($totalTagihanMasuk, $tagihan, 2);
+            $totalOngkir = bcadd($totalOngkir, $ongkir, 2);
+            $totalOmzet = bcadd($totalOmzet, $penjualanMakanan, 2);
             $totalHpp = bcadd($totalHpp, $hpp, 2);
         }
 
         $labaKotor = bcsub($totalOmzet, $totalHpp, 2);
 
-        // 2. Margin per menu terjual (WAJIB dari snapshot detail_pesanan.subtotal_harga & subtotal_hpp)
         $marginPerMenu = DetailPesanan::query()
             ->join('pesanan', 'pesanan.id_pesanan', '=', 'detail_pesanan.id_pesanan')
             ->join('menu', 'menu.id_menu', '=', 'detail_pesanan.id_menu')
@@ -200,7 +210,6 @@ class LaporanController extends Controller
                 return $row;
             });
 
-        // 3. Biaya Operasional periode yang sama
         $daftarBiaya = BiayaOperasional::query()
             ->with('user:id_user,nama')
             ->whereDate('tanggal_biaya', '>=', $tanggalMulai)
@@ -227,10 +236,8 @@ class LaporanController extends Controller
                 return $row;
             });
 
-        // Rumus Baku: Laba Bersih = Total Omzet - Total HPP Produk Terjual - Total Biaya Operasional
         $labaBersih = bcsub($labaKotor, $totalBiaya, 2);
 
-        // 4. Info transparansi pesanan yang dikecualikan pada periode yang sama
         $jumlahDibatalkan = Pesanan::query()
             ->whereDate('tanggal_po', '>=', $tanggalMulai)
             ->whereDate('tanggal_po', '<=', $tanggalSelesai)
@@ -250,6 +257,8 @@ class LaporanController extends Controller
             'tanggalMulai' => $tanggalMulai,
             'tanggalSelesai' => $tanggalSelesai,
             'totalOmzet' => $totalOmzet,
+            'totalOngkir' => $totalOngkir,
+            'totalTagihanMasuk' => $totalTagihanMasuk,
             'totalHpp' => $totalHpp,
             'labaKotor' => $labaKotor,
             'totalBiaya' => $totalBiaya,
@@ -264,7 +273,7 @@ class LaporanController extends Controller
     }
 
     /**
-     * FEAT-09 (Read-Only Owner, konsisten dengan Guardrail #2).
+     * Daftar Masak (Hanya Lihat untuk Owner).
      *
      * @return array<string, mixed>
      */
@@ -280,19 +289,19 @@ class LaporanController extends Controller
 
         $modeMap = [
             'siap_masak' => [
-                'label' => 'Siap Dimasak (Dikonfirmasi + Diproses) — Default Dapur',
+                'label' => 'Siap Dimasak',
                 'statuses' => Pesanan::STATUS_DAPUR_DEFAULT,
             ],
             'menunggu' => [
-                'label' => 'Menunggu Konfirmasi (Belum Masuk Antrean Masak)',
+                'label' => 'Belum Dikonfirmasi',
                 'statuses' => [Pesanan::STATUS_MENUNGGU_KONFIRMASI],
             ],
             'selesai' => [
-                'label' => 'Selesai (Sudah Rampung)',
+                'label' => 'Sudah Selesai',
                 'statuses' => [Pesanan::STATUS_SELESAI],
             ],
             'semua_aktif' => [
-                'label' => 'Semua Status Aktif (Kecuali Dibatalkan)',
+                'label' => 'Semua Aktif',
                 'statuses' => [
                     Pesanan::STATUS_MENUNGGU_KONFIRMASI,
                     Pesanan::STATUS_DIKONFIRMASI,
@@ -385,9 +394,6 @@ class LaporanController extends Controller
         ];
     }
 
-    /**
-     * Proteksi CSV Formula Injection: awali dengan tanda petik tunggal jika sel dimulai =, +, -, @, tab, atau CR.
-     */
     private function sanitizeCsvCell(mixed $value): string
     {
         $text = (string) ($value ?? '');

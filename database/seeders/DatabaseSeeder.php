@@ -32,12 +32,13 @@ class DatabaseSeeder extends Seeder
             $zonaDekat = ZonaPengiriman::where('nama_zona', 'Sekitar Kecamatan')->first();
             $zonaSedang = ZonaPengiriman::where('nama_zona', 'Sekitar Kabupaten')->first();
 
-            // 1. Akun Staf (Owner & Admin — password Bcrypt)
+            // 1. Akun Staf (Owner & Admin)
             $owner = User::create([
                 'nama' => 'Siti Rahmawati',
                 'username' => 'owner',
                 'password' => Hash::make('OwnerSipom123!'),
                 'role' => User::ROLE_OWNER,
+                'status_aktif' => true,
                 'failed_attempts' => 0,
                 'locked_until' => null,
             ]);
@@ -47,11 +48,12 @@ class DatabaseSeeder extends Seeder
                 'username' => 'admin',
                 'password' => Hash::make('AdminSipom123!'),
                 'role' => User::ROLE_ADMIN,
+                'status_aktif' => true,
                 'failed_attempts' => 0,
                 'locked_until' => null,
             ]);
 
-            // 2. Master Menu (4 aktif, 1 nonaktif)
+            // 2. Daftar Menu (4 aktif, 1 nonaktif)
             $menuBento = Menu::create([
                 'nama_menu' => 'Nasi Bento Ayam Teriyaki',
                 'deskripsi' => 'Nasi pulen, ayam teriyaki wijen, salad kol, dan saus mayo.',
@@ -106,14 +108,14 @@ class DatabaseSeeder extends Seeder
             $pelanggan1 = Pelanggan::create([
                 'nama_pelanggan' => 'Rina Oktaviani',
                 'no_wa' => '081234567801',
-                'alamat_lengkap' => 'Kompleks Perkantoran Blok C-12, Gerbang Timur',
+                'alamat_lengkap' => 'Jl. Melati No. 12, RT 03/04, dekat gerbang timur',
                 'rute_default' => 'Jarak Menengah',
             ]);
 
             $pelanggan2 = Pelanggan::create([
                 'nama_pelanggan' => 'Dedi Kurniawan',
                 'no_wa' => '081234567802',
-                'alamat_lengkap' => 'Perumahan Graha Asri Blok B4 No. 17',
+                'alamat_lengkap' => 'Jl. Kenanga Blok B4 No. 17, patokan dekat masjid',
                 'rute_default' => 'Jarak Dekat',
             ]);
 
@@ -127,11 +129,14 @@ class DatabaseSeeder extends Seeder
             $pelanggan4 = Pelanggan::create([
                 'nama_pelanggan' => 'Hendra Wijaya',
                 'no_wa' => '081234567804',
-                'alamat_lengkap' => 'Kawasan Pergudangan Plot 4A, Lantai 2',
+                'alamat_lengkap' => 'Jl. Anggrek Plot 4A, Lantai 2',
                 'rute_default' => 'Jarak Menengah',
             ]);
 
-            // 4A. Pesanan 1: Hari ini, Selesai & Lunas (Order Publik)
+            // 4A. Pesanan 1: 3 porsi, makanan 68.000, Sekitar Kabupaten -> ongkir 10.000, tagihan 78.000
+            $ongkir1 = Pesanan::hitungOngkirZona($zonaSedang, 3, '68000.00');
+            $total1 = bcadd('68000.00', $ongkir1, 2);
+
             $pesanan1 = Pesanan::create([
                 'id_pelanggan' => $pelanggan1->id_pelanggan,
                 'id_user' => null,
@@ -141,9 +146,9 @@ class DatabaseSeeder extends Seeder
                 'rute_pengiriman' => 'Jarak Menengah',
                 'id_zona' => $zonaSedang?->id_zona,
                 'nama_zona_snapshot' => $zonaSedang?->nama_zona ?? 'Sekitar Kabupaten',
-                'catatan_order' => 'Titip di pos satpam gerbang timur.',
-                'biaya_pengiriman' => '0.00',
-                'total_harga' => '68000.00',
+                'catatan_order' => 'Titip di pos jaga depan.',
+                'biaya_pengiriman' => $ongkir1,
+                'total_harga' => $total1,
                 'total_hpp' => '39000.00',
                 'status_pesanan' => Pesanan::STATUS_SELESAI,
                 'status_bayar' => Pesanan::BAYAR_LUNAS,
@@ -175,7 +180,7 @@ class DatabaseSeeder extends Seeder
                 'id_pesanan' => $pesanan1->id_pesanan,
                 'verified_by' => $admin->id_user,
                 'metode_bayar' => Pembayaran::METODE_TRANSFER_BANK,
-                'nominal_bayar' => '68000.00',
+                'nominal_bayar' => $total1,
                 'bukti_transfer' => null,
                 'tanggal_bayar' => $now->copy()->subHours(4),
                 'status_verifikasi' => Pembayaran::STATUS_LUNAS,
@@ -217,7 +222,10 @@ class DatabaseSeeder extends Seeder
                 'keterangan' => 'Pesanan telah diterima pelanggan.',
             ]);
 
-            // 4B. Pesanan 2: Hari ini, Diproses & Lunas (Order Manual WA oleh Admin)
+            // 4B. Pesanan 2: 3 porsi, makanan 60.000, Sekitar Kecamatan -> ongkir 5.000, tagihan 65.000
+            $ongkir2 = Pesanan::hitungOngkirZona($zonaDekat, 3, '60000.00');
+            $total2 = bcadd('60000.00', $ongkir2, 2);
+
             $pesanan2 = Pesanan::create([
                 'id_pelanggan' => $pelanggan2->id_pelanggan,
                 'id_user' => $admin->id_user,
@@ -228,8 +236,8 @@ class DatabaseSeeder extends Seeder
                 'id_zona' => $zonaDekat?->id_zona,
                 'nama_zona_snapshot' => $zonaDekat?->nama_zona ?? 'Sekitar Kecamatan',
                 'catatan_order' => 'Antar sebelum jam 12.00 WIB.',
-                'biaya_pengiriman' => '0.00',
-                'total_harga' => '60000.00',
+                'biaya_pengiriman' => $ongkir2,
+                'total_harga' => $total2,
                 'total_hpp' => '34500.00',
                 'status_pesanan' => Pesanan::STATUS_DIPROSES,
                 'status_bayar' => Pesanan::BAYAR_LUNAS,
@@ -250,7 +258,7 @@ class DatabaseSeeder extends Seeder
                 'id_pesanan' => $pesanan2->id_pesanan,
                 'verified_by' => $admin->id_user,
                 'metode_bayar' => Pembayaran::METODE_QRIS,
-                'nominal_bayar' => '60000.00',
+                'nominal_bayar' => $total2,
                 'bukti_transfer' => null,
                 'tanggal_bayar' => $now->copy()->subHours(2),
                 'status_verifikasi' => Pembayaran::STATUS_LUNAS,
@@ -283,7 +291,7 @@ class DatabaseSeeder extends Seeder
                 'keterangan' => 'Sedang dimasak di dapur.',
             ]);
 
-            // 4C. Pesanan 3: Besok, Menunggu Konfirmasi & Menunggu Verifikasi (Ambil di Tempat)
+            // 4C. Pesanan 3: Ambil di Tempat -> ongkir Rp 0, tagihan 44.000
             $pesanan3 = Pesanan::create([
                 'id_pelanggan' => $pelanggan3->id_pelanggan,
                 'id_user' => null,
@@ -331,7 +339,10 @@ class DatabaseSeeder extends Seeder
                 'keterangan' => 'Pesanan Pre-Order dibuat melalui formulir publik.',
             ]);
 
-            // 4D. Pesanan 4: Hari ini, Dibatalkan & Belum Bayar
+            // 4D. Pesanan 4: Hari ini, Dibatalkan (dikecualikan dari laporan)
+            $ongkir4 = Pesanan::hitungOngkirZona($zonaSedang, 2, '50000.00');
+            $total4 = bcadd('50000.00', $ongkir4, 2);
+
             $pesanan4 = Pesanan::create([
                 'id_pelanggan' => $pelanggan4->id_pelanggan,
                 'id_user' => null,
@@ -342,8 +353,8 @@ class DatabaseSeeder extends Seeder
                 'id_zona' => $zonaSedang?->id_zona,
                 'nama_zona_snapshot' => $zonaSedang?->nama_zona ?? 'Sekitar Kabupaten',
                 'catatan_order' => 'Dibatalkan karena pelanggan dinas luar mendadak.',
-                'biaya_pengiriman' => '0.00',
-                'total_harga' => '50000.00',
+                'biaya_pengiriman' => $ongkir4,
+                'total_harga' => $total4,
                 'total_hpp' => '29000.00',
                 'status_pesanan' => Pesanan::STATUS_DIBATALKAN,
                 'status_bayar' => Pesanan::BAYAR_BELUM,
@@ -378,7 +389,7 @@ class DatabaseSeeder extends Seeder
                 'keterangan' => 'Dibatalkan atas permintaan pelanggan via WA; kuota kembali tersedia.',
             ]);
 
-            // 5. Biaya Operasional Hari Ini (Total = 50.000,00)
+            // 5. Biaya Operasional Hari Ini (di luar bahan baku menu; Total = 50.000,00)
             BiayaOperasional::create([
                 'id_user' => $admin->id_user,
                 'tanggal_biaya' => $todayPo,

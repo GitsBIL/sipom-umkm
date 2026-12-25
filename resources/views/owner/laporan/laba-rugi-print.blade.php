@@ -8,45 +8,51 @@
 @endsection
 
 @section('content')
-@php $labaNegatif = bccomp($labaBersih, '0', 2) < 0; @endphp
+@php
+    $isRugi = bccomp((string) $labaBersih, '0.00', 2) < 0;
+@endphp
 
-<h6 class="fw-bold mb-2">1. Ringkasan Laba Rugi Bersih (Snapshot Transaksi Lunas & Non-Dibatalkan)</h6>
+<h6 class="fw-bold mb-2">1. Ringkasan Keuangan (Transaksi Lunas, Tidak Termasuk Pesanan Batal)</h6>
 <table class="print-table">
     <tbody>
         <tr>
-            <th style="width: 65%;">Total Omzet ({{ $transaksiLunas->count() }} pesanan Lunas)</th>
+            <th style="width: 65%;">Penjualan Makanan ({{ $transaksiLunas->count() }} pesanan lunas, tanpa ongkir)</th>
             <td class="text-end"><strong>Rp {{ number_format((float) $totalOmzet, 0, ',', '.') }}</strong></td>
         </tr>
         <tr>
-            <th>(-) Total Modal / HPP Produk Terjual (Snapshot)</th>
+            <th>(-) Modal Bahan Produk Terjual</th>
             <td class="text-end">Rp {{ number_format((float) $totalHpp, 0, ',', '.') }}</td>
         </tr>
         <tr>
-            <th>Laba Kotor</th>
+            <th>Untung Kotor</th>
             <td class="text-end"><strong>Rp {{ number_format((float) $labaKotor, 0, ',', '.') }}</strong></td>
         </tr>
         <tr>
-            <th>(-) Total Biaya Operasional ({{ $daftarBiaya->count() }} catatan)</th>
+            <th>(-) Biaya Harian ({{ $daftarBiaya->count() }} catatan)</th>
             <td class="text-end">Rp {{ number_format((float) $totalBiaya, 0, ',', '.') }}</td>
         </tr>
         <tr>
-            <th>LABA BERSIH PERIODE</th>
+            <th>{{ $isRugi ? 'RUGI PERIODE INI' : 'UNTUNG BERSIH PERIODE INI' }}</th>
             <td class="text-end">
-                <strong>{{ $labaNegatif ? '-Rp ' : 'Rp ' }}{{ number_format(abs((float) $labaBersih), 0, ',', '.') }}</strong>
+                <strong>{{ $isRugi ? '-Rp ' : 'Rp ' }}{{ number_format(abs((float) $labaBersih), 0, ',', '.') }}</strong>
             </td>
+        </tr>
+        <tr>
+            <th>Total Uang Masuk (termasuk ongkir Rp {{ number_format((float) $totalOngkir, 0, ',', '.') }})</th>
+            <td class="text-end"><strong>Rp {{ number_format((float) $totalTagihanMasuk, 0, ',', '.') }}</strong></td>
         </tr>
     </tbody>
 </table>
 
-<h6 class="fw-bold mt-4 mb-2">2. Ringkasan Margin per Menu Terjual</h6>
+<h6 class="fw-bold mt-4 mb-2">2. Rincian Penjualan &amp; Modal Bahan per Menu</h6>
 <table class="print-table">
     <thead>
         <tr>
             <th>Nama Menu</th>
             <th class="text-center" style="width: 12%;">Porsi</th>
-            <th class="text-end" style="width: 18%;">Omzet</th>
-            <th class="text-end" style="width: 18%;">Modal / HPP</th>
-            <th class="text-end" style="width: 18%;">Margin Kotor</th>
+            <th class="text-end" style="width: 18%;">Penjualan</th>
+            <th class="text-end" style="width: 18%;">Modal Bahan</th>
+            <th class="text-end" style="width: 18%;">Untung Kotor</th>
         </tr>
     </thead>
     <tbody>
@@ -60,13 +66,13 @@
             </tr>
         @empty
             <tr>
-                <td colspan="5" class="text-center">Tidak ada penjualan Lunas pada periode ini.</td>
+                <td colspan="5" class="text-center">Tidak ada penjualan lunas pada periode ini.</td>
             </tr>
         @endforelse
     </tbody>
 </table>
 
-<h6 class="fw-bold mt-4 mb-2">3. Rincian Biaya Operasional per Kategori</h6>
+<h6 class="fw-bold mt-4 mb-2">3. Rincian Biaya Harian per Kategori</h6>
 <table class="print-table">
     <thead>
         <tr>
@@ -84,7 +90,7 @@
             </tr>
         @empty
             <tr>
-                <td colspan="3" class="text-center">Tidak ada catatan Biaya Operasional pada periode ini.</td>
+                <td colspan="3" class="text-center">Tidak ada catatan biaya harian pada periode ini.</td>
             </tr>
         @endforelse
     </tbody>

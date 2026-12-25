@@ -1221,3 +1221,24 @@ body.has-floating-bar {
     border-color: var(--sipom-primary);
     box-shadow: 0 0 0 0.2rem rgba(0, 81, 35, 0.15);
 }
+
+/* === P0 Polish: Foto Menu Seragam 4:3 & Tabel Responsif === */
+.menu-thumb,
+.menu-card-img,
+.card-img-top,
+img[alt*="Foto"],
+img[src*="/storage/menu"] {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center;
+}
+
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive td:last-child,
+.table-responsive th:last-child {
+    white-space: nowrap;
+}

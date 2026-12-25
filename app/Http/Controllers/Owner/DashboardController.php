@@ -29,19 +29,25 @@ class DashboardController extends Controller
             : $now->copy()->startOfMonth()->toDateString();
         $tanggalSelesai = $today;
 
-        // BR-04 & UD-03: Hitung Omzet & HPP HANYA dari snapshot transaksi Lunas dan non-Dibatalkan
-        $pesananLunasQuery = Pesanan::query()
+        // total_harga sudah mencakup biaya_pengiriman.
+        // Penjualan Makanan murni = total_harga - biaya_pengiriman.
+        $ringkasanOrder = Pesanan::query()
             ->whereDate('tanggal_po', '>=', $tanggalMulai)
             ->whereDate('tanggal_po', '<=', $tanggalSelesai)
             ->where('status_bayar', Pesanan::BAYAR_LUNAS)
-            ->where('status_pesanan', '!=', Pesanan::STATUS_DIBATALKAN);
-
-        $ringkasanOrder = (clone $pesananLunasQuery)
-            ->selectRaw('COUNT(*) AS jumlah_transaksi, COALESCE(SUM(total_harga), 0) AS total_omzet, COALESCE(SUM(total_hpp), 0) AS total_hpp')
+            ->where('status_pesanan', '!=', Pesanan::STATUS_DIBATALKAN)
+            ->selectRaw('
+                COUNT(*) AS jumlah_transaksi,
+                COALESCE(SUM(total_harga), 0) AS total_tagihan_masuk,
+                COALESCE(SUM(biaya_pengiriman), 0) AS total_ongkir,
+                COALESCE(SUM(total_hpp), 0) AS total_hpp
+            ')
             ->first();
 
         $jumlahTransaksiLunas = (int) ($ringkasanOrder->jumlah_transaksi ?? 0);
-        $totalOmzet = bcadd((string) ($ringkasanOrder->total_omzet ?? '0'), '0', 2);
+        $totalTagihanMasuk = bcadd((string) ($ringkasanOrder->total_tagihan_masuk ?? '0'), '0', 2);
+        $totalOngkir = bcadd((string) ($ringkasanOrder->total_ongkir ?? '0'), '0', 2);
+        $totalOmzet = bcsub($totalTagihanMasuk, $totalOngkir, 2);
         $totalHpp = bcadd((string) ($ringkasanOrder->total_hpp ?? '0'), '0', 2);
         $labaKotor = bcsub($totalOmzet, $totalHpp, 2);
 
@@ -54,7 +60,7 @@ class DashboardController extends Controller
             2
         );
 
-        // Rumus Baku FEAT-10: Laba Bersih = Total Omzet - Total HPP Produk Terjual - Total Biaya Operasional
+        // Untung Bersih = Penjualan Makanan - Modal Bahan - Biaya Harian
         $labaBersih = bcsub($labaKotor, $totalBiaya, 2);
 
         $persenHpp = bccomp($totalOmzet, '0', 2) > 0
@@ -67,7 +73,6 @@ class DashboardController extends Controller
             ? ((float) $labaBersih / (float) $totalOmzet) * 100
             : 0.0;
 
-        // Top 5 Menu Terjual berdasarkan margin snapshot pada periode terpilih
         $topMenu = DetailPesanan::query()
             ->join('pesanan', 'pesanan.id_pesanan', '=', 'detail_pesanan.id_pesanan')
             ->join('menu', 'menu.id_menu', '=', 'detail_pesanan.id_menu')
@@ -95,7 +100,6 @@ class DashboardController extends Controller
                 return $row;
             });
 
-        // Ringkasan operasional PO hari ini (1 query agregasi)
         $statusHariIni = Pesanan::query()
             ->whereDate('tanggal_po', $today)
             ->groupBy('status_pesanan')
@@ -119,6 +123,8 @@ class DashboardController extends Controller
             'tanggalSelesai' => $tanggalSelesai,
             'jumlahTransaksiLunas' => $jumlahTransaksiLunas,
             'totalOmzet' => $totalOmzet,
+            'totalOngkir' => $totalOngkir,
+            'totalTagihanMasuk' => $totalTagihanMasuk,
             'totalHpp' => $totalHpp,
             'labaKotor' => $labaKotor,
             'totalBiaya' => $totalBiaya,

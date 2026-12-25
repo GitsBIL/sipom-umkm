@@ -11,12 +11,17 @@
         </p>
     </div>
     <a href="{{ route('admin.biaya.index') }}" class="btn btn-outline-secondary btn-sm">
-        &larr; Kembali ke Daftar Biaya
+        ← Kembali ke Daftar Biaya
     </a>
 </div>
 
 <div class="card card-sipom" style="max-width: 680px;">
     <div class="card-body p-4">
+        <div class="alert alert-info border-0 shadow-sm small mb-4" role="alert">
+            <strong>Catatan Penting:</strong> Catat pengeluaran <strong>di luar bahan baku menu</strong>
+            (contoh: Gas LPG, Listrik, Kemasan/Box, Bensin Kurir), karena Modal Bahan per menu sudah dihitung otomatis.
+        </div>
+
         <form method="POST" action="{{ route('admin.biaya.store') }}" novalidate>
             @csrf
 
